@@ -9,7 +9,8 @@ class DepartemenController extends Controller
 {
     public function index()
     {
-        $departemens = Departemen::all();
+        $departemens = Departemen::latest()->get();
+
         return view('departemen.index', compact('departemens'));
     }
 
@@ -20,15 +21,17 @@ class DepartemenController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'kode' => 'required|unique:departemens',
-            'nama' => 'required',
+        $data = $request->validate([
+            'kode' => 'required|unique:departemens,kode',
+            'nama' => 'required|max:100',
+            'keterangan' => 'nullable',
         ]);
 
-        Departemen::create($request->all());
+        Departemen::create($data);
 
-        return redirect()->route('departemen.index')
-            ->with('success', 'Data berhasil disimpan');
+        return redirect()
+            ->route('admin.departemen.index')
+            ->with('success', 'Data departemen berhasil disimpan.');
     }
 
     public function show(Departemen $departemen)
@@ -43,22 +46,25 @@ class DepartemenController extends Controller
 
     public function update(Request $request, Departemen $departemen)
     {
-        $request->validate([
+        $data = $request->validate([
             'kode' => 'required|unique:departemens,kode,' . $departemen->id,
-            'nama' => 'required',
+            'nama' => 'required|max:100',
+            'keterangan' => 'nullable',
         ]);
 
-        $departemen->update($request->all());
+        $departemen->update($data);
 
-        return redirect()->route('departemen.index')
-            ->with('success', 'Data berhasil diubah');
+        return redirect()
+            ->route('admin.departemen.index')
+            ->with('success', 'Data departemen berhasil diubah.');
     }
 
     public function destroy(Departemen $departemen)
     {
         $departemen->delete();
 
-        return redirect()->route('departemen.index')
-            ->with('success', 'Data berhasil dihapus');
+        return redirect()
+            ->route('admin.departemen.index')
+            ->with('success', 'Data departemen berhasil dihapus.');
     }
 }
